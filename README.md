@@ -1,13 +1,15 @@
 # DSA PlayLab — Interactive Data Structures & Algorithms Learning Platform
 
 > **Learn DSA. Visualize Logic. Play. Code. Master Interviews.**
+>
+> **Live Demo:** https://kajalsinghhh.github.io/DSA-Virtual-Lab/
 
 An interactive, game-based full-stack-ready learning platform built with **React**, **TypeScript**, **Tailwind CSS**, **Framer Motion**, **SVG algorithm visualizations**, and **Monaco Editor**.
 
 ## What Is Built
 
 - **Dashboard & Design System**: Dark navy, purple, and blue glassmorphic theme inspired by modern coding platforms, with custom AI tutor and challenge summit illustrations, light/dark toggle, live search dropdown, streak & XP counters, 5 KPI cards (with SVG sparklines and circular progress ring), 10 glowing DSA category cards, Today's Challenge timer, Achievements preview, and cycling Learning Tips.
-- **DSA Learning Library (1,000+ Capacity Architecture)**: Structured across all 10 DSA categories (`Arrays`, `Strings`, `Searching & Sorting`, `Linked Lists`, `Stacks & Queues`, `Recursion`, `Trees`, `Graphs`, `Dynamic Programming`, `Hashing`) with **21 original, verified interactive problems** shipped out of the box (**11 Arrays problems** + 10 across the other 9 topics).
+- **DSA Learning Library (1,000+ Capacity Architecture)**: Structured across all 10 DSA categories (`Arrays`, `Strings`, `Searching & Sorting`, `Linked Lists`, `Stacks & Queues`, `Recursion`, `Trees`, `Graphs`, `Dynamic Programming`, `Hashing`) with **667 verified interactive problems (50+ per section)** plus the **375-question DSA Sheet**.
 - **Flagship Individual Problem Learning Page (Sections A–H)**:
   - **A.** Problem Description, examples, and constraints
   - **B.** Understand the Concept & key takeaways
