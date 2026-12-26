@@ -1,0 +1,20 @@
+# Dependencies
+node_modules/
+
+# Production build & caches
+dist/
+dist-ssr/
+.vite/
+
+# Local environment & logs
+.env
+.env.local
+.env.*.local
+*.log
+*.tsbuildinfo
+
+# Editor & OS files
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
