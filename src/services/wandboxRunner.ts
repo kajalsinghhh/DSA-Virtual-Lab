@@ -45,6 +45,14 @@ function toCppLiteral(val: unknown, typeHint: string): string {
     const arr = Array.isArray(val) ? val : [];
     return `vector<int>{${arr.map((x) => Number(x)).join(', ')}}`;
   }
+  if (t === 'vector<double>') {
+    const arr = Array.isArray(val) ? val : [];
+    return `vector<double>{${arr.map((x) => Number(x)).join(', ')}}`;
+  }
+  if (t === 'vector<optional<int>>') {
+    const arr = Array.isArray(val) ? val : [];
+    return `vector<optional<int>>{${arr.map((x) => (x === null || x === undefined ? 'nullopt' : String(Number(x)))).join(', ')}}`;
+  }
   if (t === 'vector<vector<int>>') {
     const rows = Array.isArray(val) ? val : [];
     return `vector<vector<int>>{${rows
@@ -76,6 +84,14 @@ function toJavaLiteral(val: unknown, typeHint: string): string {
   if (t === 'int[]') {
     const arr = Array.isArray(val) ? val : [];
     return `new int[]{${arr.map((x) => Number(x)).join(', ')}}`;
+  }
+  if (t === 'double[]') {
+    const arr = Array.isArray(val) ? val : [];
+    return `new double[]{${arr.map((x) => Number(x)).join(', ')}}`;
+  }
+  if (t === 'Integer[]') {
+    const arr = Array.isArray(val) ? val : [];
+    return `new Integer[]{${arr.map((x) => (x === null || x === undefined ? 'null' : String(Number(x)))).join(', ')}}`;
   }
   if (t === 'int[][]') {
     const rows = Array.isArray(val) ? val : [];
@@ -113,6 +129,8 @@ function parseCppSignature(code: string, fnName: string): { paramTypes: string[]
     'string',
     'std::string',
     'vector<int>',
+    'vector<double>',
+    'vector<optional<int>>',
     'vector<vector<int>>',
     'vector<string>',
     'ListNode*',
@@ -139,7 +157,7 @@ function parseJavaSignature(code: string, fnName: string): { paramTypes: string[
         return (lastSpace >= 0 ? clean.slice(0, lastSpace) : clean).trim();
       })
     : [];
-  const supported = new Set(['int', 'boolean', 'double', 'long', 'String', 'int[]', 'int[][]', 'String[]', 'ListNode']);
+  const supported = new Set(['int', 'boolean', 'double', 'long', 'String', 'int[]', 'double[]', 'Integer[]', 'int[][]', 'String[]', 'ListNode']);
   for (const pt of paramTypes) {
     if (!supported.has(pt.trim())) return null;
   }
@@ -193,6 +211,13 @@ string _toJson(const vector<int>& v) {
   string r = "[";
   for (size_t i = 0; i < v.size(); i++) { if (i) r += ","; r += to_string(v[i]); }
   return r + "]";
+}
+string _toJson(const vector<double>& v) {
+  ostringstream oss;
+  oss << "[";
+  for (size_t i = 0; i < v.size(); i++) { if (i) oss << ","; oss << setprecision(12) << v[i]; }
+  oss << "]";
+  return oss.str();
 }
 string _toJson(const vector<vector<int>>& v) {
   string r = "[";
@@ -279,6 +304,9 @@ class prog {
     }
     if (o instanceof int[]) {
       return Arrays.toString((int[]) o).replace(" ", "");
+    }
+    if (o instanceof double[]) {
+      return Arrays.toString((double[]) o).replace(" ", "");
     }
     if (o instanceof int[][]) {
       int[][] m = (int[][]) o;

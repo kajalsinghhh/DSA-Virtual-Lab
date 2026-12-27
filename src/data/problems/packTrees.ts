@@ -481,6 +481,72 @@ const specs: CompactProblemSpec[] = [
     paramsSig: 'tree',
     jsBody: 'if (!tree.length || tree[0] === null) return []; const kids = new Map(), q = [0]; let p = 1; while (q.length && p < tree.length) { const u = q.shift(), l = p < tree.length && tree[p] !== null ? p : -1; p++; const r = p < tree.length && tree[p] !== null ? p : -1; p++; kids.set(u, [l, r]); if (l !== -1) q.push(l); if (r !== -1) q.push(r); } const out = [], bfs = [0]; while (bfs.length) { const sz = bfs.length; let s = 0; for (let i = 0; i < sz; i++) { const u = bfs.shift(); s += tree[u]; const [l, r] = kids.get(u) || [-1, -1]; if (l !== -1) bfs.push(l); if (r !== -1) bfs.push(r); } out.push(s / sz); } return out;',
     pyBody: 'if not tree or tree[0] is None: return []\nkids, q, p = {}, [0], 1\nwhile q and p < len(tree):\n    u = q.pop(0)\n    l = p if p < len(tree) and tree[p] is not None else -1; p += 1\n    r = p if p < len(tree) and tree[p] is not None else -1; p += 1\n    kids[u] = (l, r)\n    if l != -1: q.append(l)\n    if r != -1: q.append(r)\nout, bfs = [], [0]\nwhile bfs:\n    sz = len(bfs); s = 0\n    for _ in range(sz):\n        u = bfs.pop(0); s += tree[u]\n        l, r = kids.get(u, (-1, -1))\n        if l != -1: bfs.append(l)\n        if r != -1: bfs.append(r)\n    out.append(s / sz)\nreturn out',
+    cppCode: `vector<double> averageOfLevels(vector<optional<int>>& tree) {
+    if (tree.empty() || !tree[0].has_value()) return {};
+    int n = (int)tree.size();
+    vector<pair<int, int>> kids(n, {-1, -1});
+    queue<int> buildQ;
+    buildQ.push(0);
+    int p = 1;
+    while (!buildQ.empty() && p < n) {
+        int u = buildQ.front(); buildQ.pop();
+        int l = (p < n && tree[p].has_value()) ? p : -1; p++;
+        int r = (p < n && tree[p].has_value()) ? p : -1; p++;
+        kids[u] = {l, r};
+        if (l != -1) buildQ.push(l);
+        if (r != -1) buildQ.push(r);
+    }
+    vector<double> out;
+    queue<int> bfs;
+    bfs.push(0);
+    while (!bfs.empty()) {
+        int sz = (int)bfs.size();
+        double sum = 0;
+        for (int i = 0; i < sz; i++) {
+            int u = bfs.front(); bfs.pop();
+            sum += tree[u].value();
+            if (kids[u].first != -1) bfs.push(kids[u].first);
+            if (kids[u].second != -1) bfs.push(kids[u].second);
+        }
+        out.push_back(sum / sz);
+    }
+    return out;
+}`,
+    javaCode: `public double[] averageOfLevels(Integer[] tree) {
+    if (tree == null || tree.length == 0 || tree[0] == null) return new double[0];
+    int n = tree.length;
+    int[][] kids = new int[n][2];
+    for (int[] row : kids) { row[0] = -1; row[1] = -1; }
+    Queue<Integer> buildQ = new ArrayDeque<>();
+    buildQ.offer(0);
+    int p = 1;
+    while (!buildQ.isEmpty() && p < n) {
+        int u = buildQ.poll();
+        int l = (p < n && tree[p] != null) ? p : -1; p++;
+        int r = (p < n && tree[p] != null) ? p : -1; p++;
+        kids[u][0] = l;
+        kids[u][1] = r;
+        if (l != -1) buildQ.offer(l);
+        if (r != -1) buildQ.offer(r);
+    }
+    List<Double> out = new ArrayList<>();
+    Queue<Integer> bfs = new ArrayDeque<>();
+    bfs.offer(0);
+    while (!bfs.isEmpty()) {
+        int sz = bfs.size();
+        double sum = 0;
+        for (int i = 0; i < sz; i++) {
+            int u = bfs.poll();
+            sum += tree[u];
+            if (kids[u][0] != -1) bfs.offer(kids[u][0]);
+            if (kids[u][1] != -1) bfs.offer(kids[u][1]);
+        }
+        out.add(sum / sz);
+    }
+    double[] ans = new double[out.size()];
+    for (int i = 0; i < out.size(); i++) ans[i] = out.get(i);
+    return ans;
+}`,
     vizArray: [3, 14.5, 11],
     vizFound: [0, 1, 2],
     vizResultLabel: 'Level averages',

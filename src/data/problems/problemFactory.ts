@@ -20,6 +20,8 @@ export interface CompactProblemSpec {
   paramsSig: string;
   jsBody: string;
   pyBody: string;
+  cppCode?: string;
+  javaCode?: string;
   vizArray: (number | string)[];
   vizHighlight?: number[];
   vizFound?: number[];
@@ -48,15 +50,101 @@ function indentLines(body: string, spaces = 2): string {
     .join('\n');
 }
 
+function inferCppType(val: unknown): string {
+  if (typeof val === 'boolean') return 'bool';
+  if (typeof val === 'number') return Number.isInteger(val) ? 'int' : 'double';
+  if (typeof val === 'string') return 'string';
+  if (Array.isArray(val)) {
+    if (val.length === 0) return 'vector<int>';
+    if (val.some((x) => x === null)) return 'vector<optional<int>>';
+    if (Array.isArray(val[0])) {
+      const inner = val[0] as unknown[];
+      if (inner.length > 0 && typeof inner[0] === 'string') return 'vector<vector<string>>';
+      return 'vector<vector<int>>';
+    }
+    if (typeof val[0] === 'string') return 'vector<string>';
+    if (typeof val[0] === 'number' && val.some((x) => typeof x === 'number' && !Number.isInteger(x))) {
+      return 'vector<double>';
+    }
+    return 'vector<int>';
+  }
+  return 'auto';
+}
+
+function inferJavaType(val: unknown): string {
+  if (typeof val === 'boolean') return 'boolean';
+  if (typeof val === 'number') return Number.isInteger(val) ? 'int' : 'double';
+  if (typeof val === 'string') return 'String';
+  if (Array.isArray(val)) {
+    if (val.length === 0) return 'int[]';
+    if (val.some((x) => x === null)) return 'Integer[]';
+    if (Array.isArray(val[0])) {
+      const inner = val[0] as unknown[];
+      if (inner.length > 0 && typeof inner[0] === 'string') return 'String[][]';
+      return 'int[][]';
+    }
+    if (typeof val[0] === 'string') return 'String[]';
+    if (typeof val[0] === 'number' && val.some((x) => typeof x === 'number' && !Number.isInteger(x))) {
+      return 'double[]';
+    }
+    return 'int[]';
+  }
+  return 'Object';
+}
+
+function defaultJavaReturn(retType: string): string {
+  if (retType === 'int' || retType === 'double') return '0';
+  if (retType === 'boolean') return 'false';
+  if (retType === 'String') return '""';
+  if (retType === 'int[]') return 'new int[0]';
+  if (retType === 'double[]') return 'new double[0]';
+  if (retType === 'String[]') return 'new String[0]';
+  if (retType === 'Integer[]') return 'new Integer[0]';
+  if (retType === 'int[][]') return 'new int[0][]';
+  if (retType === 'String[][]') return 'new String[0][]';
+  return 'null';
+}
+
+function defaultCppReturn(retType: string): string {
+  if (retType === 'int' || retType === 'double') return '0';
+  if (retType === 'bool') return 'false';
+  if (retType === 'string') return '""';
+  return '{}';
+}
+
 export function buildCompactProblem(spec: CompactProblemSpec): Problem {
   const pyName = toSnakeCase(spec.functionName);
   const xpReward = spec.difficulty === 'Hard' ? 220 : spec.difficulty === 'Medium' ? 140 : 85;
   const estimatedMinutes = spec.difficulty === 'Hard' ? 22 : spec.difficulty === 'Medium' ? 14 : 9;
 
+  const paramNames = spec.paramsSig
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
+  const sampleArgs = spec.testCases[0]?.args ?? [];
+  const sampleExpected = spec.testCases[0]?.expected;
+
+  const cppRet = inferCppType(sampleExpected);
+  const cppParams = paramNames
+    .map((name, i) => {
+      const t = inferCppType(sampleArgs[i]);
+      return t.startsWith('vector') ? `${t}& ${name}` : `${t} ${name}`;
+    })
+    .join(', ');
+
+  const javaRet = inferJavaType(sampleExpected);
+  const javaParams = paramNames
+    .map((name, i) => `${inferJavaType(sampleArgs[i])} ${name}`)
+    .join(', ');
+
   const jsCode = `function ${spec.functionName}(${spec.paramsSig}) {\n${indentLines(spec.jsBody, 2)}\n}`;
   const pyCode = `def ${pyName}(${spec.paramsSig}):\n${indentLines(spec.pyBody, 4)}`;
-  const cppCode = `// Optimal ${spec.pattern} (${spec.time} time, ${spec.space} space)\n// See JavaScript / Python tabs for instant browser execution\nauto ${spec.functionName}(/* ${spec.paramsSig} */) {\n    // ${spec.approach}\n}`;
-  const javaCode = `// Optimal ${spec.pattern} (${spec.time} time, ${spec.space} space)\n// See JavaScript / Python tabs for instant browser execution\npublic Object ${spec.functionName}(/* ${spec.paramsSig} */) {\n    // ${spec.approach}\n    return null;\n}`;
+  const cppCode =
+    spec.cppCode ??
+    `// Optimal ${spec.pattern} (${spec.time} time, ${spec.space} space)\n// Full reference code is in JS / Python tabs; write C++ below to compile live with GCC 13.\n${cppRet} ${spec.functionName}(${cppParams}) {\n    // Approach: ${spec.approach}\n    return ${defaultCppReturn(cppRet)};\n}`;
+  const javaCode =
+    spec.javaCode ??
+    `// Optimal ${spec.pattern} (${spec.time} time, ${spec.space} space)\n// Full reference code is in JS / Python tabs; write Java below to compile live with OpenJDK 21.\npublic ${javaRet} ${spec.functionName}(${javaParams}) {\n    // Approach: ${spec.approach}\n    return ${defaultJavaReturn(javaRet)};\n}`;
 
   const starterJs = `function ${spec.functionName}(${spec.paramsSig}) {\n  // Solve using ${spec.pattern}\n  \n}`;
   const starterPy = `def ${pyName}(${spec.paramsSig}):\n    # Solve using ${spec.pattern}\n    pass`;
