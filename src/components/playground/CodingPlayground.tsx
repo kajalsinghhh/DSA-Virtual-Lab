@@ -101,7 +101,9 @@ export const CodingPlayground: React.FC<CodingPlaygroundProps> = ({ problem }) =
               ? 'Sandboxed JS Worker'
               : language === 'python'
               ? 'Pyodide Python Sandbox'
-              : 'Remote Runner API'}
+              : language === 'cpp'
+              ? 'Wandbox GCC 13 Live'
+              : 'Wandbox OpenJDK 21 Live'}
           </span>
         </div>
 
@@ -117,8 +119,8 @@ export const CodingPlayground: React.FC<CodingPlaygroundProps> = ({ problem }) =
           >
             <option value="javascript">JavaScript (Instant Run)</option>
             <option value="python">Python (Instant Run)</option>
-            <option value="cpp">C++ (API Runner)</option>
-            <option value="java">Java (API Runner)</option>
+            <option value="cpp">C++ (GCC 13 Live)</option>
+            <option value="java">Java (OpenJDK 21 Live)</option>
           </select>
 
           <button
@@ -228,6 +230,10 @@ export const CodingPlayground: React.FC<CodingPlaygroundProps> = ({ problem }) =
               <span className="text-xs font-medium">
                 {language === 'python'
                   ? 'Running real Python inside Pyodide WebAssembly (first run loads runtime ~3s)…'
+                  : language === 'cpp'
+                  ? 'Compiling & running C++ with GCC 13 on Wandbox…'
+                  : language === 'java'
+                  ? 'Compiling & running Java with OpenJDK 21 on Wandbox…'
                   : 'Executing tests inside sandbox…'}
               </span>
             </div>
