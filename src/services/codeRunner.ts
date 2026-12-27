@@ -20,6 +20,7 @@ export interface ExecutionSummary {
   runtimeMs: number;
   results: TestCaseResult[];
   stderr?: string;
+  stdout?: string;
 }
 
 function deepEqual(a: unknown, b: unknown): boolean {
@@ -68,16 +69,27 @@ function runJavaScriptInWorker(
     self.onmessage = function(e) {
       const { code, functionName, testCases } = e.data;
       const results = [];
+      const logs = [];
+      const origLog = console.log;
+      console.log = function() {
+        try {
+          logs.push(Array.from(arguments).map(function(x) {
+            return typeof x === 'object' ? JSON.stringify(x) : String(x);
+          }).join(' '));
+        } catch (err) {}
+      };
       let fn;
       try {
         const factory = new Function(code + '\\nreturn typeof ' + functionName + ' !== "undefined" ? ' + functionName + ' : null;');
         fn = factory();
         if (typeof fn !== 'function') {
-          self.postMessage({ fatalError: 'Function "' + functionName + '" was not found. Keep the starter function name unchanged.' });
+          console.log = origLog;
+          self.postMessage({ fatalError: 'Function "' + functionName + '" was not found. Keep the starter function name unchanged.', stdout: logs.join('\\n') });
           return;
         }
       } catch (err) {
-        self.postMessage({ fatalError: 'Syntax/Compile Error: ' + (err && err.message ? err.message : String(err)) });
+        console.log = origLog;
+        self.postMessage({ fatalError: 'Syntax/Compile Error: ' + (err && err.message ? err.message : String(err)), stdout: logs.join('\\n') });
         return;
       }
 
@@ -90,7 +102,8 @@ function runJavaScriptInWorker(
           results.push({ id: tc.id, ok: false, error: err && err.message ? err.message : String(err) });
         }
       }
-      self.postMessage({ results });
+      console.log = origLog;
+      self.postMessage({ results, stdout: logs.join('\\n') });
     };
   `;
 
@@ -157,6 +170,7 @@ function runJavaScriptInWorker(
       const elapsed = Math.max(1, Math.round(performance.now() - start));
       const data = event.data as {
         fatalError?: string;
+        stdout?: string;
         results?: Array<{ id: string; ok: boolean; actual?: unknown; error?: string }>;
       };
 
@@ -170,6 +184,7 @@ function runJavaScriptInWorker(
           runtimeMs: elapsed,
           results: [],
           stderr: data.fatalError,
+          stdout: data.stdout || undefined,
         });
         return;
       }
@@ -188,6 +203,7 @@ function runJavaScriptInWorker(
         totalCount: evaluated.length,
         runtimeMs: elapsed,
         results: evaluated,
+        stdout: data.stdout || undefined,
       });
     };
 
@@ -303,7 +319,7 @@ if not _fatal:
         _cases = json.loads(_TEST_CASES_JSON)
         _sig = inspect.signature(_fn)
         _params = list(_sig.parameters.keys())
-        _is_ll = len(_params) == 1 and _params[0] == 'head'
+        _is_ll = len(_params) == 1 and _params[0] == 'head' and ('.next' in _USER_CODE or 'ListNode' in _USER_CODE)
         for tc in _cases:
             try:
                 args = copy.deepcopy(tc['args'])
@@ -339,7 +355,7 @@ function runPythonInPyodide(
 ): Promise<ExecutionSummary> {
   const start = performance.now();
   const snakeName = toSnakeCase(functionName);
-  const timeoutMs = pyodideReady ? 4000 : 28000;
+  const timeoutMs = pyodideReady ? 5000 : 45000;
 
   return new Promise((resolve) => {
     let settled = false;
@@ -399,6 +415,9 @@ function runPythonInPyodide(
       };
 
       if (!msg.ok || !msg.payload) {
+        worker.terminate();
+        pyodideWorker = null;
+        pyodideReady = false;
         resolve({
           mode: 'worker-pyodide',
           status: 'unavailable',

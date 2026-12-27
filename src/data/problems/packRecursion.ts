@@ -1073,7 +1073,7 @@ const specs: CompactProblemSpec[] = [
     functionName: 'wordBreakSentences',
     paramsSig: 's, wordDict',
     jsBody: 'const dict = new Set(wordDict), memo = new Map(); const dfs = (i) => { if (i === s.length) return [""]; if (memo.has(i)) return memo.get(i); const res = []; for (let j = i + 1; j <= s.length; j++) { const w = s.slice(i, j); if (dict.has(w)) { for (const sub of dfs(j)) res.push(sub ? w + " " + sub : w); } } memo.set(i, res); return res; }; return dfs(0);',
-    pyBody: 'dict_set = set(word_dict)\nfrom functools import lru_cache\n@lru_cache(None)\ndef dfs(i):\n    if i == len(s):\n        return [""]\n    res = []\n    for j in range(i + 1, len(s) + 1):\n        w = s[i:j]\n        if w in dict_set:\n            for sub in dfs(j):\n                res.append(f"{w} {sub}" if sub else w)\n    return res\nreturn dfs(0)',
+    pyBody: 'dict_set = set(wordDict)\nfrom functools import lru_cache\n@lru_cache(None)\ndef dfs(i):\n    if i == len(s):\n        return [""]\n    res = []\n    for j in range(i + 1, len(s) + 1):\n        w = s[i:j]\n        if w in dict_set:\n            for sub in dfs(j):\n                res.append(f"{w} {sub}" if sub else w)\n    return res\nreturn dfs(0)',
     vizArray: ['cats', 'and', 'dog'],
     vizFound: [0, 1, 2],
     vizResultLabel: '2 valid sentences',

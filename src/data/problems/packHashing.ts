@@ -155,7 +155,7 @@ const specs: CompactProblemSpec[] = [
     functionName: 'canConstructNote',
     paramsSig: 'ransomNote, magazine',
     jsBody: 'const cnt = {}; for (const c of magazine) cnt[c] = (cnt[c] || 0) + 1; for (const c of ransomNote) { if (!cnt[c]) return false; cnt[c]--; } return true;',
-    pyBody: 'from collections import Counter\ncnt = Counter(magazine)\nfor c in ransom_note:\n    if cnt[c] <= 0: return False\n    cnt[c] -= 1\nreturn True',
+    pyBody: 'from collections import Counter\ncnt = Counter(magazine)\nfor c in ransomNote:\n    if cnt[c] <= 0: return False\n    cnt[c] -= 1\nreturn True',
     vizArray: ['a', 'a', 'b'],
     vizFound: [0, 1],
     vizResultLabel: 'Budget satisfied: true',

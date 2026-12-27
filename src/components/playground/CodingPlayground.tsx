@@ -256,15 +256,46 @@ export const CodingPlayground: React.FC<CodingPlaygroundProps> = ({ problem }) =
                   <div className="font-bold text-sm">{summary.status === 'passed' ? 'All Test Cases Passed!' : summary.status === 'unavailable' ? 'Runner Not Connected' : 'Check Output'}</div>
                   <p className="mt-0.5 opacity-90">{summary.message}</p>
                   {summary.status === 'unavailable' && (
-                    <button
-                      onClick={() => navigate({ page: 'profile' })}
-                      className="mt-2 text-xs font-semibold underline text-amber-300 hover:text-white"
-                    >
-                      Configure Execution API URL →
-                    </button>
+                    <div className="mt-2 flex flex-wrap items-center gap-2">
+                      <button
+                        onClick={() => {
+                          setLanguage('javascript');
+                          setSummary(null);
+                        }}
+                        className="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-violet-600 text-white hover:bg-violet-500"
+                      >
+                        Switch to JavaScript
+                      </button>
+                      <button
+                        onClick={() => {
+                          setLanguage('python');
+                          setSummary(null);
+                        }}
+                        className="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-cyan-500/20 border border-cyan-400/35 text-cyan-200 hover:bg-cyan-500/30"
+                      >
+                        Switch to Python
+                      </button>
+                      <button
+                        onClick={() => navigate({ page: 'profile' })}
+                        className="text-[11px] font-semibold underline text-amber-300 hover:text-white"
+                      >
+                        Configure API URL →
+                      </button>
+                    </div>
                   )}
                 </div>
               </div>
+
+              {summary.stdout && (
+                <div className="rounded-xl bg-slate-900/70 border border-white/10 p-3 space-y-1">
+                  <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                    Console Output
+                  </div>
+                  <pre className="text-[11.5px] text-cyan-200 font-mono whitespace-pre-wrap">
+                    {summary.stdout}
+                  </pre>
+                </div>
+              )}
 
               {summary.stderr && (
                 <pre className="rounded-xl bg-rose-950/50 border border-rose-500/30 p-3 text-[11.5px] text-rose-200 font-mono whitespace-pre-wrap">

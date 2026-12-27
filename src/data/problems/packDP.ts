@@ -425,7 +425,7 @@ const specs: CompactProblemSpec[] = [
     functionName: 'wordBreakDP',
     paramsSig: 's, wordDict',
     jsBody: 'const dict = new Set(wordDict), dp = new Array(s.length + 1).fill(false); dp[0] = true; for (let i = 1; i <= s.length; i++) for (let j = 0; j < i; j++) if (dp[j] && dict.has(s.slice(j, i))) { dp[i] = true; break; } return dp[s.length];',
-    pyBody: 'd = set(word_dict); dp = [False] * (len(s) + 1); dp[0] = True\nfor i in range(1, len(s) + 1):\n    for j in range(i):\n        if dp[j] and s[j:i] in d: dp[i] = True; break\nreturn dp[len(s)]',
+    pyBody: 'd = set(wordDict); dp = [False] * (len(s) + 1); dp[0] = True\nfor i in range(1, len(s) + 1):\n    for j in range(i):\n        if dp[j] and s[j:i] in d: dp[i] = True; break\nreturn dp[len(s)]',
     vizArray: ['dsa', 'play', 'lab'],
     vizFound: [0, 1, 2],
     vizResultLabel: 'Segmented cleanly: true',
