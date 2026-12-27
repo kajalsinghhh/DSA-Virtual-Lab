@@ -85,6 +85,18 @@ export function loadProgressState(loginId?: string): UserProgressState {
     const raw = localStorage.getItem(key) ?? (loginId === 'alex' ? localStorage.getItem(LEGACY_STORAGE_KEY) : null);
     if (!raw) return base;
     const parsed = JSON.parse(raw) as Partial<UserProgressState>;
+    const isUntouchedLegacySeed =
+      parsed.xp === 210 &&
+      parsed.streakDays === 3 &&
+      parsed.totalAttempts === 3 &&
+      Array.isArray(parsed.solvedProblemIds) &&
+      parsed.solvedProblemIds.length === 1 &&
+      parsed.solvedProblemIds[0] === 'arr-find-peak-signal';
+    if (isUntouchedLegacySeed) {
+      localStorage.removeItem(key);
+      if (loginId === 'alex') localStorage.removeItem(LEGACY_STORAGE_KEY);
+      return base;
+    }
     const merged: UserProgressState = {
       ...base,
       ...parsed,
