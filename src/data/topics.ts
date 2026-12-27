@@ -12,6 +12,29 @@ export const DSA_TOPICS: TopicMeta[] = [
     accentTo: '#06B6D4',
     glowColor: 'rgba(59, 130, 246, 0.35)',
     targetCapacity: 150,
+    recommendedTrial: true,
+    syllabusUnit: 'Unit I · Asymptotic Analysis & Linear Arrays',
+    syllabusTopics: [
+      'Contiguous memory addressing & O(1) index access vs. O(n) shift cost',
+      'Asymptotic bounds (Big-O, Omega, Theta) on single vs. nested passes',
+      'Two-pointer partitioning, prefix sums & fixed/variable sliding windows',
+    ],
+    labExperiments: [
+      {
+        code: 'Exp 01',
+        title: 'Array ADT Operations & In-Place Shifts',
+        objective: 'Measure O(1) random access vs. O(n) mid-array deletion shift in the Visual Lab.',
+        visualLabId: 'array',
+        sampleProblemId: 'arr-compact-zeroes',
+      },
+      {
+        code: 'Exp 02',
+        title: 'Pair Sum & Maximum Subarray (Kadane)',
+        objective: 'Compare O(n²) brute force against O(n) hashing and Kadane prefix accumulation.',
+        visualLabId: 'array',
+        sampleProblemId: 'arr-best-subarray-sum',
+      },
+    ],
     patterns: ['Two Pointers', 'Sliding Window', 'Prefix Sum', 'Kadane / Greedy', 'Hashing Lookup', 'In-Place Swap'],
     concepts: [
       { title: 'O(1) Random Access', summary: 'Elements live in contiguous memory slots, so index lookup computes base + i × size instantly.', timeComplexity: 'O(1)' },
@@ -42,6 +65,28 @@ export const DSA_TOPICS: TopicMeta[] = [
     accentTo: '#60A5FA',
     glowColor: 'rgba(96, 165, 250, 0.35)',
     targetCapacity: 120,
+    syllabusUnit: 'Unit I · Strings & Pattern Matching',
+    syllabusTopics: [
+      'Character encoding (ASCII), immutability & string builder complexity',
+      'Frequency histograms (26-slot arrays) for anagrams and character budgets',
+      'Palindrome verification & sliding substring windows',
+    ],
+    labExperiments: [
+      {
+        code: 'Exp 03',
+        title: 'String Reversal & Palindrome Inspection',
+        objective: 'Trace two-pointer character comparisons and string immutability interactively.',
+        visualLabId: 'string',
+        sampleProblemId: 'str-palindrome-clean',
+      },
+      {
+        code: 'Exp 04',
+        title: 'Anagram Frequency Analysis',
+        objective: 'Validate permutation equivalence in O(n) time using character frequency tables.',
+        visualLabId: 'string',
+        sampleProblemId: 'str-valid-anagram',
+      },
+    ],
     patterns: ['Frequency Map', 'Two Pointers', 'Sliding Window', 'Expand Around Center'],
     concepts: [
       { title: 'Character Frequency Arrays', summary: 'Count lowercase ASCII characters in a fixed 26-slot array for O(1) space lookups.', timeComplexity: 'O(n)' },
@@ -68,6 +113,28 @@ export const DSA_TOPICS: TopicMeta[] = [
     accentTo: '#6366F1',
     glowColor: 'rgba(14, 165, 233, 0.35)',
     targetCapacity: 110,
+    syllabusUnit: 'Unit II · Searching & Sorting Algorithms',
+    syllabusTopics: [
+      'Linear Search O(n) vs. Binary Search O(log n) & monotonic search space',
+      'Quadratic sorts (Bubble, Selection, Insertion) and swap invariants',
+      'Divide & Conquer O(n log n) sorting: Merge Sort (stable) & Quick Sort (in-place pivot)',
+    ],
+    labExperiments: [
+      {
+        code: 'Exp 05',
+        title: 'Linear vs. Binary Search Comparison',
+        objective: 'Compare step counts on sorted vs. unsorted inputs in the Searching Sandbox.',
+        visualLabId: 'searching',
+        sampleProblemId: 'ss-binary-search',
+      },
+      {
+        code: 'Exp 06',
+        title: 'Bubble, Merge & Quick Sort Lab',
+        objective: 'Inspect comparisons, swaps/writes, pivot partitioning, and O(n log n) divide & conquer.',
+        visualLabId: 'sorting',
+        sampleProblemId: 'ss-merge-sort',
+      },
+    ],
     patterns: ['Binary Search', 'Divide & Conquer', 'Partitioning', 'Binary Search on Answer'],
     concepts: [
       { title: 'Binary Search Halving', summary: 'Discard half the sorted range each iteration to locate targets in logarithmic steps.', timeComplexity: 'O(log n)' },
@@ -94,6 +161,28 @@ export const DSA_TOPICS: TopicMeta[] = [
     accentTo: '#F97316',
     glowColor: 'rgba(245, 158, 11, 0.32)',
     targetCapacity: 90,
+    syllabusUnit: 'Unit III · Singly, Doubly & Circular Linked Lists',
+    syllabusTopics: [
+      'Dynamic pointer allocation, node insertion/deletion & dummy head pattern',
+      'In-place pointer reversal & two-pointer gap detection',
+      "Tortoise & Hare (Floyd's) cycle and midpoint algorithms",
+    ],
+    labExperiments: [
+      {
+        code: 'Exp 07',
+        title: 'Singly Linked List Insertion & Deletion',
+        objective: 'Perform head/tail pointer updates and observe O(1) vs. O(n) traversal cost.',
+        visualLabId: 'linked-list',
+        sampleProblemId: 'll-reverse-array-list',
+      },
+      {
+        code: 'Exp 08',
+        title: 'Fast & Slow Pointer Midpoint / Cycle Lab',
+        objective: 'Locate list midpoints and merge sorted pointer chains in linear time.',
+        visualLabId: 'linked-list',
+        sampleProblemId: 'll-8',
+      },
+    ],
     patterns: ['Fast & Slow Pointers', 'In-Place Reversal', 'Dummy Head Node'],
     concepts: [
       { title: 'Node & Next References', summary: 'Nodes live anywhere in memory and point sequentially via references.', timeComplexity: 'O(n) access' },
@@ -120,6 +209,28 @@ export const DSA_TOPICS: TopicMeta[] = [
     accentTo: '#F59E0B',
     glowColor: 'rgba(244, 63, 94, 0.32)',
     targetCapacity: 95,
+    syllabusUnit: 'Unit III · Stacks, Queues & Applications',
+    syllabusTopics: [
+      'Stack ADT (LIFO): expression evaluation, balanced delimiters & monotonic stack',
+      'Queue ADT (FIFO): circular buffer scheduling & level-order buffering',
+      'Implementing queues with two stacks and amortized O(1) operations',
+    ],
+    labExperiments: [
+      {
+        code: 'Exp 09',
+        title: 'Stack Push/Pop & Balanced Expression Check',
+        objective: 'Trace LIFO stack frames interactively and validate nested brackets.',
+        visualLabId: 'stack',
+        sampleProblemId: 'sq-valid-brackets',
+      },
+      {
+        code: 'Exp 10',
+        title: 'Queue Enqueue/Dequeue & Next Greater Element',
+        objective: 'Explore FIFO queue scheduling and monotonic stack window queries.',
+        visualLabId: 'queue',
+        sampleProblemId: 'sq-next-greater-elem-i',
+      },
+    ],
     patterns: ['Bracket Matching', 'Monotonic Stack', 'BFS Queue', 'Two Stacks'],
     concepts: [
       { title: 'LIFO Discipline', summary: 'Last In, First Out — push and pop operate at the same top end.', timeComplexity: 'O(1)' },
@@ -146,6 +257,28 @@ export const DSA_TOPICS: TopicMeta[] = [
     accentTo: '#818CF8',
     glowColor: 'rgba(56, 189, 248, 0.32)',
     targetCapacity: 85,
+    syllabusUnit: 'Unit IV · Recursion & Backtracking',
+    syllabusTopics: [
+      'Recurrence relations, base cases & call-stack frame memory O(depth)',
+      'Divide & Conquer recurrences (Tower of Hanoi, Binary Exponentiation)',
+      'Backtracking search spaces: subsets, permutations & N-Queens constraints',
+    ],
+    labExperiments: [
+      {
+        code: 'Exp 11',
+        title: 'Factorial & Tower of Hanoi Call Stack',
+        objective: 'Verify base cases, call-stack unwinding, and 2^n - 1 move recurrence.',
+        visualLabId: 'stack',
+        sampleProblemId: 'rec-12',
+      },
+      {
+        code: 'Exp 12',
+        title: 'Subsets & Constraint Backtracking',
+        objective: 'Generate combinatorial decision trees with state push/pop pruning.',
+        visualLabId: 'stack',
+        sampleProblemId: 'rec-1',
+      },
+    ],
     patterns: ['Divide & Conquer', 'Backtracking', 'Decision Tree', 'Memoized Recursion'],
     concepts: [
       { title: 'Base Case Guarantee', summary: 'Every recursive chain needs a stopping condition to avoid stack overflow.', timeComplexity: 'Varies' },
@@ -172,6 +305,28 @@ export const DSA_TOPICS: TopicMeta[] = [
     accentTo: '#06B6D4',
     glowColor: 'rgba(16, 185, 129, 0.35)',
     targetCapacity: 130,
+    syllabusUnit: 'Unit V · Trees & Binary Search Trees',
+    syllabusTopics: [
+      'Binary Tree terminology, height, diameter & depth-first traversals (In/Pre/Post)',
+      'Breadth-First Level Order traversal using Queue ADT',
+      'Binary Search Tree insert, delete, search & range validation invariants',
+    ],
+    labExperiments: [
+      {
+        code: 'Exp 13',
+        title: 'BST Preorder, Inorder & Postorder Lab',
+        objective: 'Animate tree traversals and confirm sorted output on BST Inorder.',
+        visualLabId: 'bst',
+        sampleProblemId: 'tree-2',
+      },
+      {
+        code: 'Exp 14',
+        title: 'Level-Order Traversal & Tree Height',
+        objective: 'Group nodes level-by-level with BFS and compute recursive subtree depths.',
+        visualLabId: 'bst',
+        sampleProblemId: 'tree-4',
+      },
+    ],
     patterns: ['DFS Traversal', 'BFS Level Order', 'BST Invariant', 'Bottom-Up Recursion'],
     concepts: [
       { title: 'BST Ordering Property', summary: 'Left subtree values are smaller than the node; right subtree values are larger.', timeComplexity: 'O(h)' },
@@ -198,6 +353,28 @@ export const DSA_TOPICS: TopicMeta[] = [
     accentTo: '#6366F1',
     glowColor: 'rgba(6, 182, 212, 0.35)',
     targetCapacity: 120,
+    syllabusUnit: 'Unit VI · Graphs, Traversals & Shortest Paths',
+    syllabusTopics: [
+      'Adjacency list vs. matrix representation & connected components',
+      'BFS shortest unweighted path, DFS cycle detection & Kahn topological sort',
+      "Shortest paths (Dijkstra) & Minimum Spanning Trees (Kruskal / Prim)",
+    ],
+    labExperiments: [
+      {
+        code: 'Exp 15',
+        title: 'Graph BFS & DFS Traversal Sandbox',
+        objective: 'Compare breadth-first layer discovery vs. depth-first exploration on connected nodes.',
+        visualLabId: 'graph',
+        sampleProblemId: 'graph-1',
+      },
+      {
+        code: 'Exp 16',
+        title: "Connected Components & Dijkstra's Shortest Path",
+        objective: 'Solve unweighted flood-fill islands and weighted single-source shortest paths.',
+        visualLabId: 'graph',
+        sampleProblemId: 'graph-26',
+      },
+    ],
     patterns: ['BFS Shortest Path', 'DFS Components', 'Topological Sort', 'Union-Find'],
     concepts: [
       { title: 'Adjacency Lists', summary: 'Store neighbor lists per vertex to keep sparse graph memory at O(V + E).', timeComplexity: 'O(V + E)' },
@@ -224,6 +401,26 @@ export const DSA_TOPICS: TopicMeta[] = [
     accentTo: '#EC4899',
     glowColor: 'rgba(168, 85, 247, 0.36)',
     targetCapacity: 140,
+    syllabusUnit: 'Unit VII · Dynamic Programming & Optimization',
+    syllabusTopics: [
+      'Optimal substructure & overlapping subproblems: Top-Down vs. Bottom-Up DP',
+      '1D recurrences, 0/1 & Unbounded Knapsack state transitions',
+      '2D string alignment (LCS, Edit Distance) & interval DP',
+    ],
+    labExperiments: [
+      {
+        code: 'Exp 17',
+        title: '1D Recurrence & Knapsack Tabulation',
+        objective: 'Eliminate exponential recursion using rolling state transitions.',
+        sampleProblemId: 'dp-1',
+      },
+      {
+        code: 'Exp 18',
+        title: 'Longest Common Subsequence (2D Table)',
+        objective: 'Build and compress 2D DP tables across two sequences.',
+        sampleProblemId: 'dp-22',
+      },
+    ],
     patterns: ['1D DP', '2D Grid DP', 'Knapsack', 'Memoization vs. Tabulation'],
     concepts: [
       { title: 'State & Transition', summary: 'Define what dp[i] represents and how it builds strictly from earlier subproblems.', timeComplexity: 'O(states × transition)' },
@@ -251,6 +448,26 @@ export const DSA_TOPICS: TopicMeta[] = [
     accentTo: '#06B6D4',
     glowColor: 'rgba(99, 102, 241, 0.35)',
     targetCapacity: 90,
+    syllabusUnit: 'Unit II · Hashing & Symbol Tables',
+    syllabusTopics: [
+      'Hash functions, load factor & separate chaining collision handling',
+      'Hash Set deduplication & O(1) complement lookup patterns',
+      'Prefix-sum + Hash Map subarray counting and LRU cache design',
+    ],
+    labExperiments: [
+      {
+        code: 'Exp 19',
+        title: 'Duplicate Detection & Hash Set Lookup',
+        objective: 'Replace O(n log n) sorting with O(1) expected set membership probes.',
+        sampleProblemId: 'hash-1',
+      },
+      {
+        code: 'Exp 20',
+        title: 'Prefix Sum + HashMap Subarray Lab',
+        objective: 'Count target-sum subarrays in O(n) including negative integers.',
+        sampleProblemId: 'hash-12',
+      },
+    ],
     patterns: ['Hash Map Lookup', 'Hash Set Dedup', 'Grouping by Key', 'Prefix Sum + Map'],
     concepts: [
       { title: 'Key-to-Bucket Hashing', summary: 'Hash functions map keys into bucket indices for average O(1) insert and lookup.', timeComplexity: 'O(1) avg' },

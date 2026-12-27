@@ -40,6 +40,14 @@ export interface TopicWhyTool {
   vsAlternative: string;
 }
 
+export interface LabExperimentMeta {
+  code: string;
+  title: string;
+  objective: string;
+  visualLabId?: 'array' | 'string' | 'stack' | 'queue' | 'linked-list' | 'bst' | 'graph' | 'sorting' | 'searching';
+  sampleProblemId?: string;
+}
+
 export interface TopicMeta {
   id: TopicId;
   title: string;
@@ -54,6 +62,10 @@ export interface TopicMeta {
   concepts: TopicConcept[];
   solveSteps?: string[];
   whyTools?: TopicWhyTool[];
+  syllabusUnit?: string;
+  syllabusTopics?: string[];
+  labExperiments?: LabExperimentMeta[];
+  recommendedTrial?: boolean;
 }
 
 export interface ProblemExample {

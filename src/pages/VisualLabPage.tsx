@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import {
   ArrowRight,
@@ -8,9 +8,20 @@ import {
   Plus,
   RotateCcw,
   Search,
+  Shuffle,
+  StepForward,
   Trash2,
 } from 'lucide-react';
 import heroTutorImg from '../assets/hero-tutor.jpg';
+import {
+  SEARCH_ALGO_META,
+  SearchAlgorithm,
+  SORT_ALGO_META,
+  SortAlgorithm,
+  SortFrame,
+  generateSearchFrames,
+  generateSortFrames,
+} from '../data/labAlgorithms';
 
 type LabModule =
   | 'array'
@@ -31,12 +42,36 @@ const LAB_MODULES: Array<{ id: LabModule; label: string }> = [
   { id: 'linked-list', label: 'Linked List' },
   { id: 'bst', label: 'Binary Tree / BST' },
   { id: 'graph', label: 'Graph BFS & DFS' },
-  { id: 'sorting', label: 'Sorting (Bubble)' },
-  { id: 'searching', label: 'Searching (Binary)' },
+  { id: 'sorting', label: 'Sorting (Bubble, Merge, Quick)' },
+  { id: 'searching', label: 'Searching (Linear & Binary)' },
 ];
 
-export const VisualLabPage: React.FC = () => {
-  const [active, setActive] = useState<LabModule>('array');
+const DEFAULT_SORT_BARS = [44, 18, 62, 29, 51, 14, 37];
+const SORTED_SEARCH_ARR = [4, 11, 19, 27, 36, 48, 55, 72];
+const UNSORTED_SEARCH_ARR = [27, 4, 55, 11, 72, 19, 48, 36];
+
+interface VisualLabPageProps {
+  initialModule?: string;
+}
+
+export const VisualLabPage: React.FC<VisualLabPageProps> = ({ initialModule }) => {
+  const [active, setActive] = useState<LabModule>(
+    (LAB_MODULES.some((m) => m.id === initialModule) ? initialModule : 'array') as LabModule
+  );
+  const timersRef = useRef<number[]>([]);
+
+  const clearTimers = () => {
+    timersRef.current.forEach((id) => window.clearTimeout(id));
+    timersRef.current = [];
+  };
+
+  useEffect(() => {
+    if (initialModule && LAB_MODULES.some((m) => m.id === initialModule)) {
+      clearTimers();
+      setActive(initialModule as LabModule);
+    }
+    return () => clearTimers();
+  }, [initialModule]);
   const [explanation, setExplanation] = useState(
     'Select an operation to watch the data structure update in real time.'
   );
@@ -94,71 +129,118 @@ export const VisualLabPage: React.FC = () => {
   ];
   const [graphOrder, setGraphOrder] = useState<string[]>([]);
 
-  // Sorting state
-  const [bars, setBars] = useState<number[]>([44, 18, 62, 29, 51, 14, 37]);
+  // Sorting state (Bubble, Merge, Quick)
+  const [sortAlgo, setSortAlgo] = useState<SortAlgorithm>('bubble');
+  const [baseBars, setBaseBars] = useState<number[]>(DEFAULT_SORT_BARS);
+  const [bars, setBars] = useState<number[]>(DEFAULT_SORT_BARS);
   const [sortActive, setSortActive] = useState<number[]>([]);
+  const [sortSorted, setSortSorted] = useState<number[]>([]);
+  const [sortPivot, setSortPivot] = useState<number | undefined>(undefined);
+  const [sortFrames, setSortFrames] = useState<SortFrame[]>([]);
+  const [sortStepIdx, setSortStepIdx] = useState<number>(-1);
+  const [sortStats, setSortStats] = useState({ comparisons: 0, swaps: 0 });
 
-  // Searching state
-  const searchSorted = [4, 11, 19, 27, 36, 48, 55, 72];
+  // Searching state (Linear & Binary)
+  const [searchAlgo, setSearchAlgo] = useState<SearchAlgorithm>('binary');
+  const [searchUseSorted, setSearchUseSorted] = useState(true);
+  const searchArray = searchUseSorted ? SORTED_SEARCH_ARR : UNSORTED_SEARCH_ARR;
   const [searchTarget, setSearchTarget] = useState('36');
   const [searchProbe, setSearchProbe] = useState<number | null>(null);
   const [searchFound, setSearchFound] = useState<number | null>(null);
+  const [searchBounds, setSearchBounds] = useState<{ low?: number; high?: number }>({});
+  const [searchComps, setSearchComps] = useState<{ current: number; linear?: number; binary?: number }>({
+    current: 0,
+  });
 
-  const runBinarySearchViz = () => {
+  const runSearchViz = (overrideAlgo?: SearchAlgorithm) => {
+    clearTimers();
+    const algo = overrideAlgo ?? searchAlgo;
     const target = Number(searchTarget);
     setSearchFound(null);
     setSearchProbe(null);
-    let l = 0;
-    let r = searchSorted.length - 1;
-    const steps: Array<{ mid: number; msg: string; found?: boolean }> = [];
-    while (l <= r) {
-      const mid = l + Math.floor((r - l) / 2);
-      if (searchSorted[mid] === target) {
-        steps.push({ mid, msg: `Found ${target} at index ${mid}!`, found: true });
-        break;
-      } else if (searchSorted[mid] < target) {
-        steps.push({ mid, msg: `Checked mid=${mid} (${searchSorted[mid]} < ${target}) → search right half.` });
-        l = mid + 1;
-      } else {
-        steps.push({ mid, msg: `Checked mid=${mid} (${searchSorted[mid]} > ${target}) → search left half.` });
-        r = mid - 1;
-      }
+    setSearchBounds({});
+
+    if (algo === 'binary' && !searchUseSorted) {
+      setSearchComps({ current: 0 });
+      setExplanation(
+        'Binary Search requires a sorted array! Toggle to "Sorted Array" or run Linear Search on this unsorted array.'
+      );
+      return;
     }
-    if (!steps.some((s) => s.found)) {
-      steps.push({ mid: -1, msg: `${target} is not present in the sorted array (-1).` });
-    }
-    steps.forEach((st, idx) => {
-      window.setTimeout(() => {
-        setSearchProbe(st.mid >= 0 ? st.mid : null);
-        if (st.found) setSearchFound(st.mid);
+
+    const frames = generateSearchFrames(algo, searchArray, target);
+    const linearFrames = generateSearchFrames('linear', searchArray, target);
+    const binaryFrames = searchUseSorted ? generateSearchFrames('binary', searchArray, target) : null;
+    setSearchComps({
+      current: 0,
+      linear: linearFrames[linearFrames.length - 1]?.comparisons,
+      binary: binaryFrames?.[binaryFrames.length - 1]?.comparisons,
+    });
+
+    frames.forEach((st, idx) => {
+      const id = window.setTimeout(() => {
+        setSearchProbe(st.probe);
+        setSearchFound(st.found);
+        setSearchBounds({ low: st.low, high: st.high });
+        setSearchComps((prev) => ({ ...prev, current: st.comparisons }));
         setExplanation(st.msg);
-      }, idx * 650);
+      }, idx * 580);
+      timersRef.current.push(id);
     });
   };
 
   const animateSequence = <T,>(seq: T[], setter: (arr: T[]) => void, prefix: string) => {
+    clearTimers();
     setter([]);
     seq.forEach((item, i) => {
-      window.setTimeout(() => {
+      const id = window.setTimeout(() => {
         setter(seq.slice(0, i + 1));
         setExplanation(`${prefix}: ${seq.slice(0, i + 1).join(' → ')}`);
       }, i * 520);
+      timersRef.current.push(id);
     });
   };
 
-  const runBubbleStep = () => {
-    const next = [...bars];
-    for (let i = 0; i < next.length - 1; i++) {
-      if (next[i] > next[i + 1]) {
-        [next[i], next[i + 1]] = [next[i + 1], next[i]];
-        setBars(next);
-        setSortActive([i, i + 1]);
-        setExplanation(`Swapped index ${i} (${next[i + 1]}) and index ${i + 1} (${next[i]}) because left > right.`);
-        return;
-      }
-    }
+  const applySortFrame = (frame: SortFrame, idx: number) => {
+    setBars(frame.bars);
+    setSortActive(frame.active);
+    setSortSorted(frame.sorted);
+    setSortPivot(frame.pivot);
+    setSortStats({ comparisons: frame.comparisons, swaps: frame.swaps });
+    setSortStepIdx(idx);
+    setExplanation(frame.msg);
+  };
+
+  const resetSortingView = (nextBars = baseBars, algo = sortAlgo) => {
+    clearTimers();
+    setBaseBars(nextBars);
+    setBars(nextBars);
     setSortActive([]);
-    setExplanation('Array is fully sorted in ascending order! ✓');
+    setSortSorted([]);
+    setSortPivot(undefined);
+    setSortFrames([]);
+    setSortStepIdx(-1);
+    setSortStats({ comparisons: 0, swaps: 0 });
+    setExplanation(`Ready for ${SORT_ALGO_META[algo].label}. Click Auto Play or Next Step.`);
+  };
+
+  const runSortAuto = () => {
+    clearTimers();
+    const frames = generateSortFrames(sortAlgo, baseBars);
+    setSortFrames(frames);
+    setBars(baseBars);
+    frames.forEach((f, idx) => {
+      const id = window.setTimeout(() => applySortFrame(f, idx), idx * 360);
+      timersRef.current.push(id);
+    });
+  };
+
+  const runSortStep = () => {
+    clearTimers();
+    const frames = sortFrames.length ? sortFrames : generateSortFrames(sortAlgo, baseBars);
+    if (!sortFrames.length) setSortFrames(frames);
+    const nextIdx = Math.min(frames.length - 1, sortStepIdx + 1);
+    applySortFrame(frames[nextIdx], nextIdx);
   };
 
   return (
@@ -612,6 +694,46 @@ export const VisualLabPage: React.FC = () => {
           {/* SEARCHING */}
           {active === 'searching' && (
             <div className="space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-1.5">
+                  {(['linear', 'binary'] as SearchAlgorithm[]).map((algo) => (
+                    <button
+                      key={algo}
+                      onClick={() => {
+                        clearTimers();
+                        setSearchAlgo(algo);
+                        setSearchFound(null);
+                        setSearchProbe(null);
+                        setSearchBounds({});
+                        setExplanation(
+                          `Selected ${SEARCH_ALGO_META[algo].label} (${SEARCH_ALGO_META[algo].timeWorst}). Enter a target and click Run!`
+                        );
+                      }}
+                      className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-colors ${
+                        searchAlgo === algo
+                          ? 'bg-violet-600 border-violet-400 text-white'
+                          : 'bg-white/[0.05] border-white/15 text-slate-300 hover:text-white'
+                      }`}
+                    >
+                      {SEARCH_ALGO_META[algo].label}
+                    </button>
+                  ))}
+                </div>
+
+                <button
+                  onClick={() => {
+                    clearTimers();
+                    setSearchUseSorted((prev) => !prev);
+                    setSearchFound(null);
+                    setSearchProbe(null);
+                    setSearchBounds({});
+                  }}
+                  className="px-3 py-1.5 rounded-xl text-[11px] font-semibold bg-white/[0.06] border border-white/15 text-cyan-300"
+                >
+                  Data: {searchUseSorted ? 'Sorted (Binary ready)' : 'Unsorted (Linear only)'}
+                </button>
+              </div>
+
               <div className="flex flex-wrap items-center gap-2">
                 <input
                   value={searchTarget}
@@ -620,18 +742,49 @@ export const VisualLabPage: React.FC = () => {
                   placeholder="Target"
                 />
                 <button
-                  onClick={runBinarySearchViz}
+                  onClick={() => runSearchViz()}
                   className="px-4 h-9 rounded-xl text-xs font-semibold text-white btn-primary inline-flex items-center gap-1"
                 >
-                  <Search className="w-3.5 h-3.5" /> Run Binary Search
+                  <Search className="w-3.5 h-3.5" /> Run {SEARCH_ALGO_META[searchAlgo].label}
                 </button>
+                <div className="ml-auto flex items-center gap-2 text-[11px] font-mono">
+                  <span className="px-2.5 py-1 rounded-lg bg-white/[0.05] border border-white/10 text-slate-300">
+                    Checks: <strong className="text-cyan-300">{searchComps.current}</strong>
+                  </span>
+                  {searchComps.linear !== undefined && searchComps.binary !== undefined && (
+                    <span className="px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-300">
+                      Linear {searchComps.linear} vs Binary {searchComps.binary}
+                    </span>
+                  )}
+                </div>
               </div>
-              <div className="min-h-[150px] keep-dark rounded-2xl bg-[#080B19] border border-white/10 p-6 flex items-center justify-center flex-wrap gap-2.5">
-                {searchSorted.map((val, i) => {
+
+              <div className="grid grid-cols-3 gap-2 text-[11px] rounded-xl bg-white/[0.03] border border-white/10 p-2.5">
+                <div>
+                  <span className="text-slate-400">Worst Time:</span>{' '}
+                  <strong className="font-mono text-cyan-300">{SEARCH_ALGO_META[searchAlgo].timeWorst}</strong>
+                </div>
+                <div>
+                  <span className="text-slate-400">Space:</span>{' '}
+                  <strong className="font-mono text-white">{SEARCH_ALGO_META[searchAlgo].space}</strong>
+                </div>
+                <div className="truncate">
+                  <span className="text-slate-400">Precondition:</span>{' '}
+                  <strong className="text-amber-300">{SEARCH_ALGO_META[searchAlgo].requirement}</strong>
+                </div>
+              </div>
+
+              <div className="min-h-[140px] keep-dark rounded-2xl bg-[#080B19] border border-white/10 p-6 flex items-center justify-center flex-wrap gap-2.5">
+                {searchArray.map((val, i) => {
                   const isFound = searchFound === i;
                   const isProbe = searchProbe === i;
+                  const outOfWindow =
+                    searchAlgo === 'binary' &&
+                    searchBounds.low !== undefined &&
+                    searchBounds.high !== undefined &&
+                    (i < searchBounds.low || i > searchBounds.high);
                   return (
-                    <div key={val} className="flex flex-col items-center">
+                    <div key={`${i}-${val}`} className={`flex flex-col items-center transition-opacity ${outOfWindow ? 'opacity-30' : 'opacity-100'}`}>
                       <div
                         className={`w-12 h-12 rounded-xl border-2 flex items-center justify-center font-mono text-sm font-bold transition-all ${
                           isFound
@@ -654,19 +807,79 @@ export const VisualLabPage: React.FC = () => {
           {/* SORTING */}
           {active === 'sorting' && (
             <div className="space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {(['bubble', 'merge', 'quick'] as SortAlgorithm[]).map((algo) => (
+                    <button
+                      key={algo}
+                      onClick={() => {
+                        setSortAlgo(algo);
+                        resetSortingView(baseBars, algo);
+                      }}
+                      className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-colors ${
+                        sortAlgo === algo
+                          ? 'bg-violet-600 border-violet-400 text-white'
+                          : 'bg-white/[0.05] border-white/15 text-slate-300 hover:text-white'
+                      }`}
+                    >
+                      {SORT_ALGO_META[algo].label}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="flex items-center gap-2 text-[11px] font-mono">
+                  <span className="px-2 py-1 rounded-lg bg-white/[0.05] border border-white/10 text-slate-300">
+                    Cmp: <strong className="text-cyan-300">{sortStats.comparisons}</strong>
+                  </span>
+                  <span className="px-2 py-1 rounded-lg bg-white/[0.05] border border-white/10 text-slate-300">
+                    Ops: <strong className="text-amber-300">{sortStats.swaps}</strong>
+                  </span>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-4 gap-2 text-[11px] rounded-xl bg-white/[0.03] border border-white/10 p-2.5">
+                <div>
+                  <span className="text-slate-400">Avg:</span>{' '}
+                  <strong className="font-mono text-cyan-300">{SORT_ALGO_META[sortAlgo].timeAvg}</strong>
+                </div>
+                <div>
+                  <span className="text-slate-400">Worst:</span>{' '}
+                  <strong className="font-mono text-amber-300">{SORT_ALGO_META[sortAlgo].timeWorst}</strong>
+                </div>
+                <div>
+                  <span className="text-slate-400">Space:</span>{' '}
+                  <strong className="font-mono text-white">{SORT_ALGO_META[sortAlgo].space}</strong>
+                </div>
+                <div>
+                  <span className="text-slate-400">Stable:</span>{' '}
+                  <strong className="text-emerald-300">{SORT_ALGO_META[sortAlgo].stable}</strong>
+                </div>
+              </div>
+
               <div className="flex flex-wrap gap-2">
                 <button
-                  onClick={runBubbleStep}
+                  onClick={runSortAuto}
                   className="px-4 h-9 rounded-xl text-xs font-semibold text-white btn-primary inline-flex items-center gap-1"
                 >
-                  <Play className="w-3.5 h-3.5" /> Next Bubble Swap
+                  <Play className="w-3.5 h-3.5" /> Auto Play {SORT_ALGO_META[sortAlgo].label}
+                </button>
+                <button
+                  onClick={runSortStep}
+                  className="px-3.5 h-9 rounded-xl text-xs font-semibold bg-cyan-500/20 border border-cyan-400/35 text-cyan-200 inline-flex items-center gap-1"
+                >
+                  <StepForward className="w-3.5 h-3.5" /> Step
                 </button>
                 <button
                   onClick={() => {
-                    setBars([44, 18, 62, 29, 51, 14, 37]);
-                    setSortActive([]);
-                    setExplanation('Reset array to unsorted order.');
+                    const next = Array.from({ length: 7 }, () => Math.floor(Math.random() * 56) + 12);
+                    resetSortingView(next, sortAlgo);
                   }}
+                  className="px-3.5 h-9 rounded-xl text-xs font-semibold bg-white/10 text-slate-200 inline-flex items-center gap-1"
+                >
+                  <Shuffle className="w-3.5 h-3.5" /> Shuffle
+                </button>
+                <button
+                  onClick={() => resetSortingView(DEFAULT_SORT_BARS, sortAlgo)}
                   className="px-3.5 h-9 rounded-xl text-xs font-semibold bg-white/10 text-slate-200 inline-flex items-center gap-1"
                 >
                   <RotateCcw className="w-3.5 h-3.5" /> Reset
@@ -674,7 +887,9 @@ export const VisualLabPage: React.FC = () => {
               </div>
               <div className="h-52 keep-dark rounded-2xl bg-[#080B19] border border-white/10 px-6 pb-4 pt-8 flex items-end justify-center gap-3">
                 {bars.map((val, i) => {
+                  const isPivot = sortPivot === i;
                   const activePair = sortActive.includes(i);
+                  const isSettled = sortSorted.includes(i);
                   return (
                     <motion.div
                       layout
@@ -684,8 +899,12 @@ export const VisualLabPage: React.FC = () => {
                       <span className="text-[11px] font-mono text-slate-300">{val}</span>
                       <div
                         className={`w-full rounded-t-xl transition-all ${
-                          activePair
+                          isPivot
+                            ? 'bg-gradient-to-t from-amber-600 to-amber-300'
+                            : activePair
                             ? 'bg-gradient-to-t from-violet-600 to-cyan-400 shadow-glow-purple'
+                            : isSettled
+                            ? 'bg-gradient-to-t from-emerald-600 to-emerald-400'
                             : 'bg-gradient-to-t from-blue-700 to-indigo-400'
                         }`}
                         style={{ height: `${val * 2.1}px` }}
@@ -715,8 +934,8 @@ export const VisualLabPage: React.FC = () => {
               {active === 'linked-list' && 'Linked lists allow O(1) head insert/delete without shifting elements in memory.'}
               {active === 'bst' && 'An Inorder traversal of a Binary Search Tree always visits keys in sorted ascending order!'}
               {active === 'graph' && 'BFS uses a Queue for shortest unweighted paths; DFS dives deep using a Stack/recursion.'}
-              {active === 'sorting' && 'Bubble Sort compares neighbors and swaps inversions until every larger value bubbles right.'}
-              {active === 'searching' && 'Binary Search eliminates half of the remaining sorted elements at every midpoint comparison (O(log n)).'}
+              {active === 'sorting' && SORT_ALGO_META[sortAlgo].takeaway}
+              {active === 'searching' && SEARCH_ALGO_META[searchAlgo].takeaway}
             </p>
           </div>
         </div>

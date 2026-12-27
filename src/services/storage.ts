@@ -7,7 +7,7 @@ const USER_STORAGE_PREFIX = 'dsa_playlab_user_state_v2_';
 
 export const todayDateKey = () => new Date().toISOString().slice(0, 10);
 
-function daysAgoKey(daysAgo: number): string {
+export function daysAgoKey(daysAgo: number): string {
   return new Date(Date.now() - daysAgo * 86400 * 1000).toISOString().slice(0, 10);
 }
 
@@ -20,40 +20,22 @@ export function createDefaultState(loginId?: string): UserProgressState {
     dailyGoal: account?.dailyGoal ?? 5,
     role: account?.role || 'student',
     theme: 'dark',
-    solvedProblemIds: ['arr-find-peak-signal'],
-    attemptedProblemIds: ['arr-find-peak-signal', 'arr-pair-sum-indices'],
-    quizCompletedIds: ['arr-find-peak-signal'],
+    solvedProblemIds: [],
+    attemptedProblemIds: [],
+    quizCompletedIds: [],
     missionCompletedIds: [],
-    sheetSolvedIds: ['sheet-1'],
+    sheetSolvedIds: [],
     sheetRevisionIds: [],
-    dailySolvedCounts: {
-      [daysAgoKey(4)]: 2,
-      [daysAgoKey(3)]: 3,
-      [daysAgoKey(2)]: 1,
-      [daysAgoKey(1)]: 4,
-      [todayDateKey()]: 1,
-    },
+    dailySolvedCounts: {},
     doubts: SEEDED_DOUBTS,
-    xp: 210,
-    streakDays: 3,
-    lastActiveDate: todayDateKey(),
-    minutesSpent: 48,
-    totalAttempts: 3,
-    successfulAttempts: 2,
-    submissions: [
-      {
-        problemId: 'arr-find-peak-signal',
-        language: 'javascript',
-        passed: true,
-        passedCount: 4,
-        totalCount: 4,
-        runtimeMs: 14,
-        timestamp: new Date(Date.now() - 3600 * 1000 * 5).toISOString(),
-      },
-    ],
-    topicStudyCounts: {
-      arrays: 2,
-    },
+    xp: 0,
+    streakDays: 0,
+    lastActiveDate: '',
+    minutesSpent: 0,
+    totalAttempts: 0,
+    successfulAttempts: 0,
+    submissions: [],
+    topicStudyCounts: {},
     customProblems: [],
     assignments: [
       {
@@ -114,10 +96,9 @@ export function loadProgressState(loginId?: string): UserProgressState {
     };
 
     const today = todayDateKey();
-    if (merged.lastActiveDate !== today) {
-      const yesterday = daysAgoKey(1);
-      merged.streakDays = merged.lastActiveDate === yesterday ? merged.streakDays + 1 : 1;
-      merged.lastActiveDate = today;
+    const yesterday = daysAgoKey(1);
+    if (merged.lastActiveDate && merged.lastActiveDate !== today && merged.lastActiveDate !== yesterday) {
+      merged.streakDays = 0;
     }
 
     return merged;

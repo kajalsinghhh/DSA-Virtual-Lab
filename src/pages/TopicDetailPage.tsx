@@ -5,6 +5,8 @@ import {
   CheckCircle2,
   Clock,
   Compass,
+  FlaskConical,
+  GraduationCap,
   Lightbulb,
   Search,
   Sparkles,
@@ -92,6 +94,17 @@ export const TopicDetailPage: React.FC<TopicDetailPageProps> = ({ topicId }) => 
         <div className="flex-1 space-y-3 text-center md:text-left">
           <div className="flex items-center justify-center md:justify-start gap-2.5 flex-wrap">
             <DifficultyBadge difficulty={topic.difficulty} />
+            {topic.syllabusUnit && (
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+                <GraduationCap className="w-3.5 h-3.5" />
+                {topic.syllabusUnit}
+              </span>
+            )}
+            {topic.recommendedTrial && (
+              <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                Pilot Trial Section
+              </span>
+            )}
             <span className="text-xs font-semibold text-violet-300">
               {topicProblems.length} Interactive Problems · {topic.targetCapacity} planned capacity
             </span>
@@ -133,6 +146,84 @@ export const TopicDetailPage: React.FC<TopicDetailPageProps> = ({ topicId }) => 
           </div>
         ))}
       </div>
+
+      {/* Academic Syllabus & Lab Experiments Mapping */}
+      {(topic.syllabusTopics || topic.labExperiments) && (
+        <div className="glass-card rounded-2xl p-5 grid grid-cols-1 lg:grid-cols-12 gap-5">
+          {topic.syllabusTopics && (
+            <div className="lg:col-span-5 space-y-3">
+              <div className="flex items-center gap-2">
+                <GraduationCap className="w-4 h-4 text-cyan-400" />
+                <h2 className="text-sm font-extrabold text-white">
+                  DSA Syllabus Mapping
+                </h2>
+              </div>
+              {topic.syllabusUnit && (
+                <p className="text-xs font-semibold text-cyan-300">{topic.syllabusUnit}</p>
+              )}
+              <ul className="space-y-2">
+                {topic.syllabusTopics.map((item) => (
+                  <li key={item} className="flex items-start gap-2 text-xs text-slate-300 leading-relaxed">
+                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0 mt-0.5" />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {topic.labExperiments && (
+            <div className="lg:col-span-7 space-y-3">
+              <div className="flex items-center gap-2">
+                <FlaskConical className="w-4 h-4 text-violet-400" />
+                <h2 className="text-sm font-extrabold text-white">
+                  Mapped Lab Experiments
+                </h2>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {topic.labExperiments.map((exp) => (
+                  <div
+                    key={exp.code}
+                    className="rounded-xl bg-white/[0.04] border border-white/10 p-3.5 flex flex-col justify-between gap-3"
+                  >
+                    <div className="space-y-1">
+                      <span className="inline-block text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-violet-500/20 text-violet-200 border border-violet-500/30">
+                        {exp.code}
+                      </span>
+                      <h3 className="text-xs font-bold text-white">{exp.title}</h3>
+                      <p className="text-[11px] text-slate-400 leading-relaxed">{exp.objective}</p>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2 pt-1">
+                      {exp.visualLabId && (
+                        <button
+                          onClick={() =>
+                            navigate({ page: 'visual-lab', labModule: exp.visualLabId })
+                          }
+                          className="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-cyan-500/15 text-cyan-200 border border-cyan-500/30 hover:bg-cyan-500/25 inline-flex items-center gap-1"
+                        >
+                          <FlaskConical className="w-3 h-3" />
+                          Visual Lab
+                        </button>
+                      )}
+                      {exp.sampleProblemId && (
+                        <button
+                          onClick={() =>
+                            navigate({ page: 'problem', problemId: exp.sampleProblemId })
+                          }
+                          className="px-2.5 py-1.5 rounded-lg text-[11px] font-bold text-white btn-primary inline-flex items-center gap-1"
+                        >
+                          Solve Lab Task
+                          <ArrowRight className="w-3 h-3" />
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      )}
 
       {/* Step-by-Step Solving Guide & Why We Use These Tools */}
       {(topic.solveSteps || topic.whyTools) && (

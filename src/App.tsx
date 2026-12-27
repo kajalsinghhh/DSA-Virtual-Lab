@@ -63,7 +63,7 @@ const PageRouter: React.FC = () => {
     case 'problem':
       return <ProblemDetailPage problemId={route.problemId || 'arr-pair-sum-indices'} />;
     case 'visual-lab':
-      return <VisualLabPage />;
+      return <VisualLabPage initialModule={route.labModule} />;
     case 'challenges':
       return <ChallengesPage />;
     case 'leaderboard':

@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowRight, BookOpen, CheckCircle2, Layers } from 'lucide-react';
+import { ArrowRight, BookOpen, CheckCircle2, FlaskConical, GraduationCap, Layers } from 'lucide-react';
 import { DSA_TOPICS, TOTAL_LIBRARY_CAPACITY } from '../data/topics';
 import { useApp } from '../context/AppContext';
 import { TopicIllustration } from '../components/visuals/TopicIllustration';
@@ -49,12 +49,30 @@ export const LearnDSAPage: React.FC = () => {
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center justify-between gap-2 flex-wrap">
-                    <span className="text-[11px] font-bold text-violet-300">
-                      Module {String(index + 1).padStart(2, '0')}
-                    </span>
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="text-[11px] font-bold text-violet-300">
+                        Module {String(index + 1).padStart(2, '0')}
+                      </span>
+                      {topic.recommendedTrial && (
+                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/35">
+                          Pilot Trial Section
+                        </span>
+                      )}
+                    </div>
                     <DifficultyBadge difficulty={topic.difficulty} />
                   </div>
                   <h2 className="text-lg font-extrabold text-white mt-0.5">{topic.title}</h2>
+                  {topic.syllabusUnit && (
+                    <div className="mt-1 inline-flex items-center gap-1.5 text-[11px] font-semibold text-cyan-300">
+                      <GraduationCap className="w-3.5 h-3.5 shrink-0" />
+                      <span>{topic.syllabusUnit}</span>
+                      {topic.labExperiments && (
+                        <span className="text-slate-400">
+                          · {topic.labExperiments.map((e) => e.code).join(', ')}
+                        </span>
+                      )}
+                    </div>
+                  )}
                   <p className="text-xs text-slate-400 mt-1 leading-relaxed">{topic.fullDesc}</p>
                 </div>
               </div>
@@ -91,12 +109,28 @@ export const LearnDSAPage: React.FC = () => {
                   </div>
                 </div>
 
-                <button
-                  onClick={() => navigate({ page: 'topic', topicId: topic.id })}
-                  className="px-4 py-2 rounded-xl text-xs font-bold text-white btn-primary shrink-0"
-                >
-                  Open Module →
-                </button>
+                <div className="flex items-center gap-2 shrink-0">
+                  {topic.labExperiments?.[0]?.visualLabId && (
+                    <button
+                      onClick={() =>
+                        navigate({
+                          page: 'visual-lab',
+                          labModule: topic.labExperiments?.[0]?.visualLabId,
+                        })
+                      }
+                      className="px-3 py-2 rounded-xl text-xs font-semibold bg-white/[0.06] border border-white/15 text-cyan-300 hover:bg-white/10 inline-flex items-center gap-1"
+                    >
+                      <FlaskConical className="w-3.5 h-3.5" />
+                      Lab
+                    </button>
+                  )}
+                  <button
+                    onClick={() => navigate({ page: 'topic', topicId: topic.id })}
+                    className="px-4 py-2 rounded-xl text-xs font-bold text-white btn-primary shrink-0"
+                  >
+                    Open Module →
+                  </button>
+                </div>
               </div>
             </div>
           );

@@ -10,6 +10,7 @@ import {
   UserProgressState,
 } from '../types/dsa';
 import {
+  daysAgoKey,
   loadProgressState,
   resetProgressState,
   saveProgressState,
@@ -30,6 +31,7 @@ export interface RouteState {
   page: RoutePage;
   topicId?: TopicId;
   problemId?: string;
+  labModule?: string;
 }
 
 export interface ToastMessage {
@@ -245,6 +247,18 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const levelInfo = useMemo(() => getLevelInfo(state.xp), [state.xp]);
   const todaySolvedCount = state.dailySolvedCounts[todayDateKey()] || 0;
 
+  const advanceStreak = (prev: UserProgressState) => {
+    const today = todayDateKey();
+    if (prev.lastActiveDate === today) {
+      return { streakDays: Math.max(1, prev.streakDays), lastActiveDate: today };
+    }
+    const yesterday = daysAgoKey(1);
+    return {
+      streakDays: prev.lastActiveDate === yesterday ? prev.streakDays + 1 : 1,
+      lastActiveDate: today,
+    };
+  };
+
   const recordSubmission = (record: SubmissionRecord, problem: Problem) => {
     const today = todayDateKey();
     setState((prev) => {
@@ -260,6 +274,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
       const xpGain = record.passed && !alreadySolved ? problem.xpReward : 0;
       const dailyDelta = record.passed && !alreadySolved ? 1 : 0;
+      const streakPatch = record.passed ? advanceStreak(prev) : {};
       const notifications: AppNotification[] =
         xpGain > 0
           ? [
@@ -277,6 +292,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
       return {
         ...prev,
+        ...streakPatch,
         attemptedProblemIds: attempted,
         solvedProblemIds: solved,
         dailySolvedCounts: {
@@ -314,6 +330,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       if (prev.quizCompletedIds.includes(problemId)) return prev;
       return {
         ...prev,
+        ...advanceStreak(prev),
         quizCompletedIds: [...prev.quizCompletedIds, problemId],
         xp: prev.xp + xpBonus,
       };
@@ -332,6 +349,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       if (prev.missionCompletedIds.includes(missionId)) return prev;
       return {
         ...prev,
+        ...advanceStreak(prev),
         missionCompletedIds: [...prev.missionCompletedIds, missionId],
         xp: prev.xp + xpBonus,
       };

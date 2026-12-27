@@ -159,7 +159,7 @@ export const DashboardPage: React.FC = () => {
           <div className="text-xs text-slate-400">Problems Solved</div>
           <SparklineChart
             id="solved"
-            data={[1, 2, 2, 3, 4, Math.max(4, solvedCount + 2)]}
+            data={solvedCount === 0 ? [0, 0, 0, 0, 0, 0] : [0, 1, 1, 2, 2, solvedCount]}
             color="#10B981"
             className="w-full h-7 mt-1"
           />
@@ -174,15 +174,17 @@ export const DashboardPage: React.FC = () => {
             <div className="w-10 h-10 rounded-full bg-orange-500/20 border border-orange-400/35 flex items-center justify-center">
               <Flame className="w-5 h-5 text-orange-400" />
             </div>
-            <span className="text-[11px] font-bold text-amber-300">Active</span>
+            <span className="text-[11px] font-bold text-amber-300">
+              {state.streakDays > 0 ? 'Active' : 'Start today'}
+            </span>
           </div>
           <div className="mt-3 text-2xl font-extrabold text-white">
-            {state.streakDays} Days
+            {state.streakDays} {state.streakDays === 1 ? 'Day' : 'Days'}
           </div>
           <div className="text-xs text-slate-400">Learning Streak</div>
           <SparklineChart
             id="streak"
-            data={[1, 2, 2, 3, 4, Math.max(4, state.streakDays + 1)]}
+            data={state.streakDays === 0 ? [0, 0, 0, 0, 0, 0] : [0, 1, 1, 2, 2, state.streakDays]}
             color="#F59E0B"
             className="w-full h-7 mt-1"
           />
@@ -231,7 +233,7 @@ export const DashboardPage: React.FC = () => {
           <div className="text-xs text-slate-400">Total Experience</div>
           <SparklineChart
             id="xp"
-            data={[80, 140, 190, 260, 320, Math.max(350, state.xp + 90)]}
+            data={state.xp === 0 ? [0, 0, 0, 0, 0, 0] : [0, 50, 100, 150, 200, state.xp]}
             color="#FBBF24"
             className="w-full h-7 mt-1"
           />
