@@ -49,25 +49,36 @@ export function pickAccent(key: string): string {
   return ACCENT_PALETTE[hash % ACCENT_PALETTE.length];
 }
 
+const DEMO_ACCOUNT_IDS = new Set(['alex', 'teacher']);
+
 /**
- * Builds the real leaderboard strictly from registered accounts on this device
- * plus the active in-memory user state. Contains zero fake/mock learners.
+ * Builds the real leaderboard strictly from real registered accounts with activity
+ * plus the active in-memory user state. Excludes untouched demo accounts and has
+ * zero fake/mock learners.
  */
 export function buildLocalLeaderboard(activeState: UserProgressState): LeaderboardEntry[] {
   const accounts = loadAccounts();
   const byId = new Map<string, LeaderboardEntry>();
-  const activeKey = (activeState.loginId || 'student').toLowerCase();
+  const activeKey = (activeState.loginId || 'guest').toLowerCase();
 
   for (const acc of accounts) {
-    const isCurrent = acc.loginId.toLowerCase() === activeKey;
+    const idKey = acc.loginId.toLowerCase();
+    const isCurrent = idKey === activeKey;
     const prog = isCurrent ? activeState : loadProgressState(acc.loginId);
+    const hasActivity = prog.xp > 0 || prog.solvedProblemIds.length > 0;
+
+    // Never show untouched seeded demo accounts (e.g. Prof. Sharma / Alex) to fresh visitors
+    if (!isCurrent && DEMO_ACCOUNT_IDS.has(idKey) && !hasActivity) {
+      continue;
+    }
+
     const name = isCurrent ? activeState.name : acc.displayName;
     const role = isCurrent ? activeState.role : acc.role;
 
-    byId.set(acc.loginId.toLowerCase(), {
-      id: acc.loginId.toLowerCase(),
+    byId.set(idKey, {
+      id: idKey,
       name: isCurrent ? `${name} (You)` : name,
-      handle: `@${acc.loginId.toLowerCase()}`,
+      handle: `@${idKey}`,
       xp: prog.xp,
       solved: prog.solvedProblemIds.length,
       streak: prog.streakDays,

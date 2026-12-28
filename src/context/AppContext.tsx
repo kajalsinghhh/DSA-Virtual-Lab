@@ -125,10 +125,10 @@ function buildHash(route: RouteState): string {
 }
 
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [activeLoginId, setActiveId] = useState<string>(() => getActiveLoginId() || 'alex');
+  const [activeLoginId, setActiveId] = useState<string>(() => getActiveLoginId() || 'guest');
   const [isSignedIn, setIsSignedIn] = useState<boolean>(() => Boolean(getActiveLoginId()));
   const [state, setState] = useState<UserProgressState>(() =>
-    loadProgressState(getActiveLoginId() || 'alex')
+    loadProgressState(getActiveLoginId() || 'guest')
   );
   const [route, setRoute] = useState<RouteState>(() => parseHash());
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
@@ -230,8 +230,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const logout = () => {
     setActiveLoginId(null);
     setIsSignedIn(false);
+    setActiveId('guest');
+    setState(loadProgressState('guest'));
     setAuthModalOpen(true);
-    pushToast({ title: 'Signed out', description: 'Sign in with your Login ID & password anytime.', tone: 'info' });
+    pushToast({ title: 'Signed out', description: 'You are now viewing as a fresh guest learner.', tone: 'info' });
   };
 
   const allProblems = useMemo(

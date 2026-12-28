@@ -12,11 +12,12 @@ export function daysAgoKey(daysAgo: number): string {
 }
 
 export function createDefaultState(loginId?: string): UserProgressState {
-  const account = loginId ? getAccountByLoginId(loginId) : undefined;
+  const account = loginId && loginId !== 'guest' ? getAccountByLoginId(loginId) : undefined;
+  const resolvedLoginId = account?.loginId || loginId || 'guest';
   return {
-    name: account?.displayName || 'Alex Student',
-    loginId: account?.loginId || loginId || 'alex',
-    bio: account?.bio || 'Preparing for coding interviews with visual DSA mastery.',
+    name: account?.displayName || (resolvedLoginId === 'guest' ? 'Guest Learner' : resolvedLoginId),
+    loginId: resolvedLoginId,
+    bio: account?.bio || 'New learner starting my interactive DSA journey from scratch.',
     dailyGoal: account?.dailyGoal ?? 5,
     role: account?.role || 'student',
     theme: 'dark',
@@ -71,7 +72,7 @@ export function createDefaultState(loginId?: string): UserProgressState {
   };
 }
 
-export const DEFAULT_USER_STATE: UserProgressState = createDefaultState('alex');
+export const DEFAULT_USER_STATE: UserProgressState = createDefaultState('guest');
 
 function storageKeyFor(loginId?: string): string {
   if (!loginId) return LEGACY_STORAGE_KEY;
