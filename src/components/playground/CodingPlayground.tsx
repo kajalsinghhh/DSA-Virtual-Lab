@@ -102,8 +102,8 @@ export const CodingPlayground: React.FC<CodingPlaygroundProps> = ({ problem }) =
               : language === 'python'
               ? 'Pyodide Python Sandbox'
               : language === 'cpp'
-              ? 'Wandbox GCC 13 Live'
-              : 'Wandbox OpenJDK 21 Live'}
+              ? 'GCC 14 Live Compiler'
+              : 'OpenJDK 21 Live Compiler'}
           </span>
         </div>
 
@@ -119,7 +119,7 @@ export const CodingPlayground: React.FC<CodingPlaygroundProps> = ({ problem }) =
           >
             <option value="javascript">JavaScript (Instant Run)</option>
             <option value="python">Python (Instant Run)</option>
-            <option value="cpp">C++ (GCC 13 Live)</option>
+            <option value="cpp">C++ (GCC 14 Live)</option>
             <option value="java">Java (OpenJDK 21 Live)</option>
           </select>
 
@@ -231,9 +231,9 @@ export const CodingPlayground: React.FC<CodingPlaygroundProps> = ({ problem }) =
                 {language === 'python'
                   ? 'Running real Python inside Pyodide WebAssembly (first run loads runtime ~3s)…'
                   : language === 'cpp'
-                  ? 'Compiling & running C++ with GCC 13 on Wandbox…'
+                  ? 'Compiling & running C++ with GCC 14…'
                   : language === 'java'
-                  ? 'Compiling & running Java with OpenJDK 21 on Wandbox…'
+                  ? 'Compiling & running Java with OpenJDK 21…'
                   : 'Executing tests inside sandbox…'}
               </span>
             </div>

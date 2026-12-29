@@ -577,13 +577,17 @@ export async function executeUserCode(params: {
     try {
       const wb = await runWithWandbox(language, code, functionName, testCases);
       const elapsed = Math.max(1, Math.round(performance.now() - start));
+      const langLabel =
+        language === 'cpp'
+          ? wb.engine === 'godbolt' ? 'C++ (GCC 14)' : 'C++ (GCC 13)'
+          : 'Java (OpenJDK 21)';
       if (wb.rawMode) {
         return {
           mode: 'remote-api',
           status: wb.fatalError ? 'error' : 'passed',
           message: wb.fatalError
-            ? `${language === 'cpp' ? 'C++' : 'Java'} Compilation/Runtime Error`
-            : `Compiled & executed real ${language === 'cpp' ? 'C++ (GCC 13)' : 'Java (OpenJDK 21)'} code via Wandbox!`,
+            ? `${langLabel} Compilation/Runtime Error`
+            : `Compiled & executed real ${langLabel} code!`,
           passedCount: wb.fatalError ? 0 : testCases.length,
           totalCount: testCases.length,
           runtimeMs: elapsed,
@@ -596,7 +600,7 @@ export async function executeUserCode(params: {
         return {
           mode: 'remote-api',
           status: 'error',
-          message: `${language === 'cpp' ? 'C++ (GCC 13)' : 'Java (OpenJDK 21)'} Compile / Runtime Error`,
+          message: `${langLabel} Compile / Runtime Error`,
           passedCount: 0,
           totalCount: testCases.length,
           runtimeMs: elapsed,
@@ -612,8 +616,8 @@ export async function executeUserCode(params: {
         status: passedCount === evaluated.length ? 'passed' : 'failed',
         message:
           passedCount === evaluated.length
-            ? `All ${evaluated.length} test cases passed in real ${language === 'cpp' ? 'C++ (GCC 13)' : 'Java (OpenJDK 21)'}!`
-            : `${passedCount} / ${evaluated.length} test cases passed in ${language === 'cpp' ? 'C++' : 'Java'}. Review the failing case below.`,
+            ? `All ${evaluated.length} test cases passed in real ${langLabel}!`
+            : `${passedCount} / ${evaluated.length} test cases passed in ${langLabel}. Review the failing case below.`,
         passedCount,
         totalCount: evaluated.length,
         runtimeMs: elapsed,
@@ -624,7 +628,7 @@ export async function executeUserCode(params: {
       return {
         mode: 'remote-api',
         status: 'unavailable',
-        message: `Could not reach Wandbox ${language === 'cpp' ? 'C++' : 'Java'} compiler right now. Check internet access or switch to JavaScript / Python.`,
+        message: `Could not reach ${language === 'cpp' ? 'C++' : 'Java'} compiler services right now. Check internet access or switch to JavaScript / Python.`,
         passedCount: 0,
         totalCount: testCases.length,
         runtimeMs: Math.round(performance.now() - start),
